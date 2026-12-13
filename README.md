@@ -1,4 +1,4 @@
-# Xgo Security Checklist — Demo — v1.1
+# Xgo Security Checklist — Demo — v1.2
 
 An original interactive security checklist web app for Joel's own Xgo
 projects, inspired by the Threat Intel Dashboard / Abuse IP Checker
@@ -60,12 +60,14 @@ network calls.
 
 
 ## Changelog
+- v1.2 (13 Dec 2026): Peak Performance upgrade — one delegated change listener on <main> replaces 21 per-checkbox listeners; group sections, per-group counts and each item's <label> are cached at init instead of re-querying the whole document on every tick; progress update reuses cached group data and writes text only when changed; saves stay synchronous on purpose (one tick writes 21 booleans, so debouncing would only delay persistence); cards use content-visibility to skip off-screen paint. All features, demo log (capped 8, "Demo log · simulated entries only") and honest limits unchanged; no price change; nothing published.
 - v1.1 (13 Dec 2026): 2027-spec polish — glassy rounded cards with soft shadows, tighter header with version and SVG shield icon, tabular numbers, 44px touch targets, larger 22px checkboxes and focus-visible outlines, responsive layout, reduced-motion support, and a capped (8) on-screen demo log ("Demo log · simulated entries only", with Clear button) logging local tick/untick, tick-all and reset actions. Added explicit local-only privacy note. Demo warnings and honest limits unchanged; nothing published.
 
 ## Testing
 
 - `node --check` on the extracted script: pass (no syntax errors)
 - Re-tested after v1.1 (13 Dec 2026): 20/20 pass, 0 errors — including demo-log start/cap/clear, tick/untick logging, check-all, reload restore and reset.
+- Re-tested after v1.2 Peak Performance upgrade (13 Dec 2026): 12/12 pass, 0 errors — including tick → 1 of 21 / 5% / Passwords 1 of 5 with synchronous localStorage save, untick, tick-everything 100%, reset removing the storage key, seeded reload restoring 100%, and demo-log cap/clear.
 - jsdom functional tests: **33/33 pass, 0 errors** — page loads with
   no JS errors, demo / personal-checklist label and no-data-sent
   wording present, 21 items in 5 groups (5/4/4/4/4), initial progress

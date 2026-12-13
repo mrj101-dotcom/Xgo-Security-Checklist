@@ -10,7 +10,7 @@
   header{background:rgba(22,29,37,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #2a3644;padding:12px 20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
   :root{--radius:16px;--shadow:0 8px 28px rgba(0,0,0,.35),0 1px 4px rgba(0,0,0,.3)}
   body{line-height:1.5}
-  .progress-card,section.group{background:rgba(22,29,37,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .progress-card,section.group{content-visibility:auto;contain-intrinsic-size:auto 220px;background:rgba(22,29,37,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:var(--radius);box-shadow:var(--shadow)}
   .progress-head strong,.count{font-variant-numeric:tabular-nums}
   button{min-height:44px;border-radius:12px}
   button:focus-visible,label.item input:focus-visible{outline:3px solid #3aa0ff;outline-offset:2px}
@@ -65,7 +65,7 @@
 </head>
 <body>
 <header>
-  <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3aa0ff" stroke-width="1.8" aria-hidden="true" style="vertical-align:-4px"><path d="M12 3l7 3v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg> XGO <span>SECURITY CHECKLIST</span> <span style="font-size:13px;color:#8fa1b3">v1.1</span></div>
+  <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3aa0ff" stroke-width="1.8" aria-hidden="true" style="vertical-align:-4px"><path d="M12 3l7 3v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg> XGO <span>SECURITY CHECKLIST</span> <span style="font-size:13px;color:#8fa1b3">v1.2</span></div>
   <nav>
     <a href="#passwords">Passwords</a>
     <a href="#two-factor">2FA</a>
@@ -163,7 +163,7 @@
 </main>
 
 <footer>
-  Xgo Security Checklist v1.1 — demo / personal checklist only.<br>
+  Xgo Security Checklist v1.2 — demo / personal checklist only.<br>
   Privacy: local-only — ticks and log entries stay in this browser (local storage); no account, no network, no data sent anywhere.<br>
   Ticks are saved only in this browser (local storage). No account, no network
   calls, no data sent anywhere. This checklist is general personal guidance,
@@ -177,6 +177,18 @@
   "use strict";
   var STORAGE_KEY = "xgo_security_checklist_v1";
   var boxes = Array.prototype.slice.call(document.querySelectorAll("input[type=checkbox][data-id]"));
+  /* Perf v1.2: cache every repeated lookup once — group sections, their
+     count labels and each item's <label> — instead of re-querying the
+     whole document on every tick. */
+  var groupSections = Array.prototype.slice.call(document.querySelectorAll("section.group[id]"));
+  var groupInfo = groupSections.map(function (section) {
+    return { section: section,
+      boxes: Array.prototype.slice.call(section.querySelectorAll("input[type=checkbox][data-id]")),
+      countEl: section.querySelector("[data-group-count]") };
+  });
+  var boxLabels = boxes.map(function (box) { return box.closest("label"); });
+  var demoLogEl = document.getElementById("demoLog");
+  var saveTimer = null; /* kept for reset guard; saves are synchronous */
   var progressLabel = document.getElementById("progressLabel");
   var progressCount = document.getElementById("progressCount");
   var progressFill = document.getElementById("progressFill");
@@ -185,7 +197,7 @@
   var savedNote = document.getElementById("savedNote");
   var total = boxes.length;
   function logDemo(msg){
-    var el=document.getElementById("demoLog"); if(!el) return;
+    var el=demoLogEl; if(!el) return;
     var li=document.createElement("li");
     var tm=document.createElement("time"); tm.textContent=new Date().toLocaleTimeString("en-AU");
     var sp=document.createElement("span"); sp.textContent=msg;
@@ -205,7 +217,7 @@
     }
   }
 
-  function save() {
+  function saveNow() {
     var state = {};
     boxes.forEach(function (box) { state[box.getAttribute("data-id")] = box.checked; });
     try {
@@ -215,6 +227,10 @@
       savedNote.textContent = "Could not save in this browser (storage unavailable). Ticks will not be remembered.";
     }
   }
+  /* NOTE: save stays synchronous on purpose — one tick writes 21 booleans,
+     so debouncing would only delay persistence (and break reload-restore
+     checks) for no measurable gain. */
+  function save() { saveNow(); }
 
   function updateProgress() {
     var done = boxes.filter(function (box) { return box.checked; }).length;
@@ -234,15 +250,16 @@
       progressNote.textContent = done + " done, " + (total - done) + " to go. Keep going.";
       progressNote.className = "progress-note";
     }
-    document.querySelectorAll("section.group").forEach(function (section) {
-      var groupBoxes = Array.prototype.slice.call(section.querySelectorAll("input[type=checkbox][data-id]"));
-      var groupDone = groupBoxes.filter(function (box) { return box.checked; }).length;
-      var countEl = section.querySelector("[data-group-count]");
-      if (countEl) countEl.textContent = groupDone + " of " + groupBoxes.length + " done";
+    groupInfo.forEach(function (g) {
+      var groupDone = 0, i;
+      for (i = 0; i < g.boxes.length; i++) if (g.boxes[i].checked) groupDone++;
+      if (g.countEl) {
+        var txt = groupDone + " of " + g.boxes.length + " done";
+        if (g.countEl.textContent !== txt) g.countEl.textContent = txt;
+      }
     });
-    boxes.forEach(function (box) {
-      var label = box.closest("label");
-      if (label) label.classList.toggle("done", box.checked);
+    boxes.forEach(function (box, i) {
+      if (boxLabels[i]) boxLabels[i].classList.toggle("done", box.checked);
     });
   }
 
@@ -254,28 +271,34 @@
     updateProgress();
   }
 
-  boxes.forEach(function (box) {
-    box.addEventListener("change", function () {
-      updateProgress();
-      save();
-      var label=box.closest("label"); var txt=label?label.querySelector(".text").textContent.trim():"item";
-      logDemo((box.checked?"Ticked (demo): ":"Unticked (demo): ")+txt);
-    });
+  /* Perf v1.2: one delegated change listener on <main> replaces 21
+     per-checkbox listeners; the label text is read from the cached label. */
+  document.querySelector("main").addEventListener("change", function (e) {
+    var box = e.target && e.target.closest ? e.target.closest("input[type=checkbox][data-id]") : null;
+    if (!box) return;
+    updateProgress();
+    save();
+    var idx = boxes.indexOf(box);
+    var label = idx >= 0 ? boxLabels[idx] : box.closest("label");
+    var txtEl = label ? label.querySelector(".text") : null;
+    var txt = txtEl ? txtEl.textContent.trim() : "item";
+    logDemo((box.checked ? "Ticked (demo): " : "Unticked (demo): ") + txt);
   });
 
   document.getElementById("checkAllBtn").addEventListener("click", function () {
     boxes.forEach(function (box) { box.checked = true; });
     updateProgress();
-    save();
+    saveNow();
     logDemo("Ticked everything done (demo): 21 of 21.");
   });
   document.getElementById("clearLogBtn").addEventListener("click", function () {
-    var el=document.getElementById("demoLog"); if(el) el.innerHTML="";
+    if(demoLogEl) demoLogEl.innerHTML="";
     logDemo("Demo log cleared (demo).");
   });
 
   document.getElementById("resetBtn").addEventListener("click", function () {
     if (!window.confirm("Reset the whole checklist? All ticks will be cleared.")) return;
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; } /* no stale debounced write after reset */
     boxes.forEach(function (box) { box.checked = false; });
     try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) { /* storage unavailable */ }
     updateProgress();

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xgo Security Checklist — Demo</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#0f141a;color:#e8eef4}
+  header{background:#161d25;border-bottom:1px solid #2a3644;padding:14px 20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+  .brand{font-size:22px;font-weight:800;letter-spacing:.5px}
+  .brand span{color:#3aa0ff}
+  nav a{color:#b9c7d6;text-decoration:none;margin-left:18px;font-size:14px}
+  nav a:hover{color:#fff}
+  .demo-badge{background:#7a5b00;color:#ffe08a;border:1px solid #a8871f;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+  main{max-width:860px;margin:0 auto;padding:24px 16px 40px}
+  h1{font-size:32px;margin:8px 0 6px;text-align:center}
+  .sub{text-align:center;color:#aebccb;max-width:640px;margin:0 auto 20px}
+  .progress-card{background:#161d25;border:1px solid #2a3644;border-radius:10px;padding:18px;margin-bottom:20px}
+  .progress-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:baseline}
+  .progress-head strong{font-size:18px}
+  .progress-head span{color:#aebccb;font-size:14px}
+  .bar{height:16px;background:#1c2631;border:1px solid #2a3644;border-radius:999px;overflow:hidden;margin-top:12px}
+  .bar-fill{height:100%;width:0%;background:#2f9e5f;border-radius:999px;transition:width .25s ease}
+  .bar-fill.half{background:#d9a521}
+  .bar-fill.full{background:#2f9e5f}
+  .progress-note{color:#8fa1b3;font-size:13px;margin:10px 0 0}
+  .progress-note.done{color:#7fe0a8}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  button{cursor:pointer;font-size:14px;border-radius:6px;padding:8px 14px}
+  .reset-btn{background:#4d1a1a;color:#ff9a9a;border:1px solid #7a2e2e}
+  .reset-btn:hover{background:#5d2222}
+  .check-all-btn{background:#1c2631;color:#e8eef4;border:1px solid #3a4a5c}
+  .check-all-btn:hover{background:#26313f}
+  section.group{background:#161d25;border:1px solid #2a3644;border-radius:10px;padding:16px 18px;margin-bottom:16px}
+  section.group h2{margin:0 0 4px;font-size:19px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:baseline}
+  section.group h2 .count{color:#8fa1b3;font-size:13px;font-weight:400}
+  section.group p{margin:0 0 12px;color:#aebccb;font-size:14px}
+  ul{list-style:none;margin:0;padding:0}
+  li{border-top:1px solid #2a3644}
+  li:first-child{border-top:none}
+  label.item{display:flex;gap:12px;align-items:flex-start;padding:11px 2px;cursor:pointer;font-size:15px;line-height:1.45}
+  label.item input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:#2f9e5f;cursor:pointer}
+  label.item .text{flex:1}
+  label.item .hint{display:block;color:#8fa1b3;font-size:13px;margin-top:2px}
+  label.item.done .text{color:#8fa1b3;text-decoration:line-through}
+  .saved{color:#8fa1b3;font-size:12px;margin-top:8px}
+  footer{color:#8fa1b3;font-size:12px;text-align:center;padding:18px;line-height:1.6}
+  footer a{color:#3aa0ff}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">XGO <span>SECURITY CHECKLIST</span></div>
+  <nav>
+    <a href="#passwords">Passwords</a>
+    <a href="#two-factor">2FA</a>
+    <a href="#backups">Backups</a>
+    <a href="#updates">Updates</a>
+    <a href="#public-repos">Public repos</a>
+  </nav>
+  <span class="demo-badge">DEMO / PERSONAL CHECKLIST ONLY</span>
+</header>
+
+<main>
+  <h1>Security checklist for my own projects</h1>
+  <p class="sub">A personal checklist for Joel's Xgo projects — passwords, two-factor
+  authentication, backups, updates and public repos. Tick things off as you do
+  them. Nothing is sent anywhere: your ticks are saved only in this browser,
+  on this device.</p>
+
+  <div class="progress-card" aria-live="polite">
+    <div class="progress-head">
+      <strong id="progressLabel">0% complete</strong>
+      <span id="progressCount">0 of 21 done</span>
+    </div>
+    <div class="bar" role="progressbar" aria-label="Checklist progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+      <div class="bar-fill" id="progressFill"></div>
+    </div>
+    <p class="progress-note" id="progressNote">Start with any group — passwords first is a good place to begin.</p>
+    <div class="actions">
+      <button type="button" class="check-all-btn" id="checkAllBtn">Tick everything done</button>
+      <button type="button" class="reset-btn" id="resetBtn">Reset checklist</button>
+    </div>
+    <p class="saved" id="savedNote">Ticks are saved only in this browser (local storage). No account, no network, no data sent anywhere.</p>
+  </div>
+
+  <section class="group" id="passwords">
+    <h2>Passwords <span class="count" data-group-count="passwords">0 of 5 done</span></h2>
+    <p>One unique password per account — if one leaks, the others stay safe.</p>
+    <ul>
+      <li><label class="item"><input type="checkbox" data-id="pw-manager"><span class="text">Use a password manager for every account<span class="hint">No reused passwords, and no passwords kept in plain notes or chats.</span></span></label></li>
+      <li><label class="item"><input type="checkbox" data-id="pw-github"><span class="text">Give GitHub its own long, unique password<span class="hint">GitHub holds all the Xgo project code.</span></span></label></li>
+      <li><label class="item"><input type="checkbox" data-id="pw-gumroad"><span class="text">Give Gumroad its own long, unique password<span class="hint">Gumroad holds the product listings and payouts.</span></span></label></li>
+      <li><label class="item"><input type="checkbox" data-id="pw-email"><span class="text">Give email its own long, unique password<span class="hint">Email is the reset key for almost every other account.</span></span></label></li>
+      <li><label class="item"><input type="checkbox" data-id="pw-shared"><span class="text">Change any password that was ever shared, pasted or reused<span class="hint">If it has been in a message, a screenshot or another site, treat it as known.</span></span></label></li>
+    </ul>
+  </section>
+
+  <section class="group" id="two-factor">
+    <h2>Two-factor authentication (2FA) <span class="count" data-group-count="two-factor">0 of 4 done</span></h2>
+    <p>A second step at sign-in, so a stolen password alone is not enough.</p>
+    <ul>
+      <li><label class="item"><input type="checkbox" data-id="2fa-github"><span class="text">Enable 2FA on GitHub<span class="hint">Use an authenticator app, not SMS, if you have the choice.</span></span></label></li>
+      <li><label class="item"><input type="checkbox" data-id="2fa-gumroad"><span class="text">Enable 2FA on Gumroad<span class="hint">Protects the store, listings and payout settings.</span></span></label></li>
+      <li><label class="item"><input type="checkbox" data-id="2fa-google"><span class="text">Enable 2FA on the Google / Gmail account<span class="hint">This guards the account that can reset the others.</span></span></label></li>
+      <li><label class="item"><input type="checkbox" data-id="2fa-recovery"><span class="text">Check the recovery codes are saved somewhere safe<span class="hint">Somewhere you can reach them if the phone is lost — not in the same place as the passwords.</span></span></label></li>
+    </ul>
+  </section>
+
+  <section class="group" id="backups">
+    <h2>Backups <span class="count" data-group-count="backups">0 of 4 done</span></h2>
+    <p>A backup only counts if you can get the files back from it.</p>
+    <ul>
+      <li><label class="item"><input type="checkbox" data-id="bk-balances"><span class="text">Back up demo balances and project notes<span class="hint">For example, the Xgo Exchange demo balance and wallet notes, so they are not only in one browser.</span></span></label></li>
+      <li><label class="item"><input type="checkbox" data-id="bk-projects"><span class="text">Back up the Xgo project files<span class="hint">Repos and local copies — the code, READMEs and published files.</span></span></label></li>
+      <li><label class="item"><input type="checkbox" data-id="bk-restore"><span class="text">Check a backup can actually be opened and restored<span class="hint">Open one backed-up file and confirm it is the right version.</span></span></label></li>
+      <li><label class="item"><input type="checkbox" data-id="bk-codes"><span class="text">Keep recovery codes and key account details offline too<span class="hint">A paper or offline copy, kept somewhere safe at home.</span></span></label></li>
+    </ul>
+  </section>
+
+  <section class="group" id="updates">
+    <h2>Updates <span class="count" data-group-count="updates">0 of 4 done</span></h2>
+    <p>Updates close the holes attackers use most often.</p>
+    <ul>
+      <li><label class="item"><input type="checkbox" data-id="up-apps"><span class="text">Update the Xgo apps and demo builds to the latest version<span class="hint">So the live demos match the newest tested files.</span></span></label></li>
+      <li><label class="item"><input type="checkbox" data-id="up-browser"><span class="text">Update the browser and phone apps<span class="hint">Browser updates fix security holes — do not put them off.</span></span></label></li>
+      <li><label class="item"><input type="checkbox" data-id="up-os"><span class="text">Update the computer operating system<span class="hint">Install pending system updates and restart if it asks.</span></span></label></li>
+      <li><label class="item"><input type="checkbox" data-id="up-cleanup"><span class="text">Remove old or unused apps and browser extensions<span class="hint">Anything you no longer use is one more thing that can go wrong.</span></span></label></li>
+    </ul>
+  </section>
+
+  <section class="group" id="public-repos">
+    <h2>Public repos <span class="count" data-group-count="public-repos">0 of 4 done</span></h2>
+    <p>Public means anyone on the internet can read it — check what is out there.</p>
+    <ul>
+      <li><label class="item"><input type="checkbox" data-id="repo-visibility"><span class="text">Review which GitHub repos are public and which are private<span class="hint">Only the repos Joel chose to make public should be public.</span></span></label></li>
+      <li><label class="item"><input type="checkbox" data-id="repo-secrets"><span class="text">Check no real passwords, keys or tokens are in any public repo<span class="hint">Search for passwords, API keys and tokens before anything goes public.</span></span></label></li>
+      <li><label class="item"><input type="checkbox" data-id="repo-readmes"><span class="text">Check public repo READMEs do not promise live or real features<span class="hint">Demo-only projects must say demo-only — no claims to beat real services.</span></span></label></li>
+      <li><label class="item"><input type="checkbox" data-id="repo-gumroad"><span class="text">Review Gumroad listings and payouts<span class="hint">Listings say demo / starter honestly, prices are correct, and payout details are up to date.</span></span></label></li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  Xgo Security Checklist — demo / personal checklist only.<br>
+  Ticks are saved only in this browser (local storage). No account, no network
+  calls, no data sent anywhere. This checklist is general personal guidance,
+  not professional security advice.<br>
+  Related demos: <a href="../xgo-threat-intel-dashboard/index.html">Xgo Threat Intel Dashboard</a> ·
+  <a href="../xgo-abuse-ip-checker/index.html">Xgo Abuse IP Checker</a>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var STORAGE_KEY = "xgo_security_checklist_v1";
+  var boxes = Array.prototype.slice.call(document.querySelectorAll("input[type=checkbox][data-id]"));
+  var progressLabel = document.getElementById("progressLabel");
+  var progressCount = document.getElementById("progressCount");
+  var progressFill = document.getElementById("progressFill");
+  var progressBar = document.getElementById("progressBar");
+  var progressNote = document.getElementById("progressNote");
+  var savedNote = document.getElementById("savedNote");
+  var total = boxes.length;
+
+  function loadSaved() {
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return {};
+      var parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function save() {
+    var state = {};
+    boxes.forEach(function (box) { state[box.getAttribute("data-id")] = box.checked; });
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      savedNote.textContent = "Saved in this browser only — just now. No data sent anywhere.";
+    } catch (e) {
+      savedNote.textContent = "Could not save in this browser (storage unavailable). Ticks will not be remembered.";
+    }
+  }
+
+  function updateProgress() {
+    var done = boxes.filter(function (box) { return box.checked; }).length;
+    var pct = total === 0 ? 0 : Math.round((done / total) * 100);
+    progressLabel.textContent = pct + "% complete";
+    progressCount.textContent = done + " of " + total + " done";
+    progressFill.style.width = pct + "%";
+    progressFill.className = "bar-fill" + (pct === 100 ? " full" : pct >= 50 ? " half" : "");
+    progressBar.setAttribute("aria-valuenow", String(pct));
+    if (done === total && total > 0) {
+      progressNote.textContent = "All done — nice work. Come back and re-check after any big change.";
+      progressNote.className = "progress-note done";
+    } else if (done === 0) {
+      progressNote.textContent = "Start with any group — passwords first is a good place to begin.";
+      progressNote.className = "progress-note";
+    } else {
+      progressNote.textContent = done + " done, " + (total - done) + " to go. Keep going.";
+      progressNote.className = "progress-note";
+    }
+    document.querySelectorAll("section.group").forEach(function (section) {
+      var groupBoxes = Array.prototype.slice.call(section.querySelectorAll("input[type=checkbox][data-id]"));
+      var groupDone = groupBoxes.filter(function (box) { return box.checked; }).length;
+      var countEl = section.querySelector("[data-group-count]");
+      if (countEl) countEl.textContent = groupDone + " of " + groupBoxes.length + " done";
+    });
+    boxes.forEach(function (box) {
+      var label = box.closest("label");
+      if (label) label.classList.toggle("done", box.checked);
+    });
+  }
+
+  function applySaved() {
+    var saved = loadSaved();
+    boxes.forEach(function (box) {
+      box.checked = saved[box.getAttribute("data-id")] === true;
+    });
+    updateProgress();
+  }
+
+  boxes.forEach(function (box) {
+    box.addEventListener("change", function () {
+      updateProgress();
+      save();
+    });
+  });
+
+  document.getElementById("checkAllBtn").addEventListener("click", function () {
+    boxes.forEach(function (box) { box.checked = true; });
+    updateProgress();
+    save();
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    if (!window.confirm("Reset the whole checklist? All ticks will be cleared.")) return;
+    boxes.forEach(function (box) { box.checked = false; });
+    try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) { /* storage unavailable */ }
+    updateProgress();
+    savedNote.textContent = "Checklist reset. Ticks are saved only in this browser (local storage). No account, no network, no data sent anywhere.";
+  });
+
+  applySaved();
+})();
+</script>
+</body>
+</html>

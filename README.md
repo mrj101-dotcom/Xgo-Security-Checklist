@@ -169,3 +169,10 @@ affordable catalogue. Suggested GitHub repo (private, after approval):
 `Xgo-Security-Checklist`.
 
 Nothing has been published.
+
+---
+© 2026 Joel Garland / Xgo — All rights reserved. Do not copy, redistribute or use commercially without permission.
+
+## Contribute
+
+Want to help add to this project? See [CONTRIBUTING.md](CONTRIBUTING.md). Contributions are welcome via pull request and are licensed to Joel Garland / Xgo — see CONTRIBUTING.md for details.

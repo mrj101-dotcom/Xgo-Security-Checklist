@@ -13,9 +13,11 @@
   .progress-card,section.group{content-visibility:auto;contain-intrinsic-size:auto 220px;background:rgba(22,29,37,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:var(--radius);box-shadow:var(--shadow)}
   .progress-head strong,.count{font-variant-numeric:tabular-nums}
   button{min-height:44px;border-radius:12px}
-  button:focus-visible,label.item input:focus-visible{outline:3px solid #3aa0ff;outline-offset:2px}
+  button:focus-visible,label.item input:focus-visible,input[type="search"]:focus-visible,textarea:focus-visible{outline:3px solid #3aa0ff;outline-offset:2px}
   label.item input{width:22px;height:22px}
   @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  .skip-link{position:absolute;left:-9999px;top:0;background:#3aa0ff;color:#06121f;padding:10px 16px;border-radius:0 0 8px 0;font-weight:700;z-index:10}
+  .skip-link:focus{left:0}
   .demo-log{list-style:none;margin:0;padding:0;font-size:13px;color:#c8d4e0}
   .demo-log li{padding:8px 0;border-bottom:1px solid #2a3644;display:flex;gap:8px}
   .demo-log li:last-child{border-bottom:0}
@@ -40,33 +42,79 @@
   .bar-fill.full{background:#2f9e5f}
   .progress-note{color:#8fa1b3;font-size:13px;margin:10px 0 0}
   .progress-note.done{color:#7fe0a8}
+  .last-full{color:#8fa1b3;font-size:13px;margin:6px 0 0}
   .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
   button{cursor:pointer;font-size:14px;border-radius:6px;padding:8px 14px}
   .reset-btn{background:#4d1a1a;color:#ff9a9a;border:1px solid #7a2e2e}
   .reset-btn:hover{background:#5d2222}
   .check-all-btn{background:#1c2631;color:#e8eef4;border:1px solid #3a4a5c}
   .check-all-btn:hover{background:#26313f}
+  .filter-btn[aria-pressed="true"]{background:#3aa0ff;color:#06121f;border-color:#3aa0ff;font-weight:700}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+  .toolbar input[type="search"]{flex:1 1 220px;min-height:44px;border-radius:8px;border:1px solid #3a4a5c;background:#1c2631;color:#e8eef4;padding:8px 12px;font-size:15px}
+  .toolbar input[type="search"]::placeholder{color:#8fa1b3}
+  .filter-group{display:flex;gap:8px;flex-wrap:wrap}
+  .no-results{display:none;color:#aebccb;font-size:14px;text-align:center;padding:12px 0}
+  .no-results.show{display:block}
   section.group{background:#161d25;border:1px solid #2a3644;border-radius:10px;padding:16px 18px;margin-bottom:16px}
   section.group h2{margin:0 0 4px;font-size:19px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:baseline}
   section.group h2 .count{color:#8fa1b3;font-size:13px;font-weight:400}
   section.group p{margin:0 0 12px;color:#aebccb;font-size:14px}
+  .group-toggle{background:none;border:none;color:#8fa1b3;font-size:13px;padding:4px 8px;min-height:32px}
+  .group-toggle:hover{color:#fff}
+  .mini-bar{height:8px;background:#1c2631;border:1px solid #2a3644;border-radius:999px;overflow:hidden;margin:0 0 12px}
+  .mini-fill{height:100%;width:0%;background:#2f9e5f;border-radius:999px;transition:width .25s ease}
+  section.group.collapsed ul{display:none}
+  section.group.collapsed .mini-bar{display:none}
   ul{list-style:none;margin:0;padding:0}
   li{border-top:1px solid #2a3644}
   li:first-child{border-top:none}
+  li.hidden-item{display:none}
   label.item{display:flex;gap:12px;align-items:flex-start;padding:11px 2px;cursor:pointer;font-size:15px;line-height:1.45}
   label.item input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:#2f9e5f;cursor:pointer}
   label.item .text{flex:1}
   label.item .hint{display:block;color:#8fa1b3;font-size:13px;margin-top:2px}
   label.item.done .text{color:#8fa1b3;text-decoration:line-through}
   .saved{color:#8fa1b3;font-size:12px;margin-top:8px}
+  .notes-card textarea{width:100%;min-height:90px;resize:vertical;border-radius:8px;border:1px solid #3a4a5c;background:#1c2631;color:#e8eef4;padding:10px 12px;font-size:15px;font-family:inherit;line-height:1.5}
+  .notes-card textarea::placeholder{color:#8fa1b3}
+  details.limits summary{cursor:pointer;font-weight:700;font-size:16px;min-height:44px;display:flex;align-items:center}
+  details.limits ul{list-style:disc;margin:8px 0 0 20px;color:#aebccb;font-size:14px}
+  details.limits li{border-top:none;padding:3px 0}
   footer{color:#8fa1b3;font-size:12px;text-align:center;padding:18px;line-height:1.6}
   footer a{color:#3aa0ff}
+  @media (max-width:480px){
+    header{padding:12px 14px;flex-direction:column;justify-content:center;text-align:center;gap:10px}
+    nav a{margin:0 9px}
+    nav a:first-child{margin-left:0}
+    h1{font-size:26px}
+    main{padding:20px 12px 32px}
+    .progress-card,section.group{padding:14px}
+    .progress-head{flex-direction:column;align-items:flex-start;gap:2px}
+    .actions button{flex:1 1 100%}
+    .toolbar input[type="search"]{flex:1 1 100%}
+    .filter-group{width:100%}
+    .filter-group button{flex:1}
+    section.group h2{font-size:18px}
+    .log-head button{flex:1 1 100%}
+  }
+  @media print{
+    body{background:#fff;color:#111}
+    header nav,.toolbar,.actions,.demo-log,.log-head button,.notes-card,.skip-link,.group-toggle{display:none!important}
+    .progress-card,section.group{background:#fff;color:#111;border:1px solid #999;box-shadow:none;content-visibility:visible}
+    section.group.collapsed ul,section.group.collapsed .mini-bar{display:block}
+    label.item .hint,.sub,.progress-note,.last-full,.saved,footer{color:#444}
+    .bar,.mini-bar{border-color:#999}
+    .bar-fill,.mini-fill{background:#2f7a4a}
+    main{max-width:none;padding:0}
+  }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to checklist</a>
 <header>
-  <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3aa0ff" stroke-width="1.8" aria-hidden="true" style="vertical-align:-4px"><path d="M12 3l7 3v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg> XGO <span>SECURITY CHECKLIST</span> <span style="font-size:13px;color:#8fa1b3">v1.2</span></div>
-  <nav>
+  <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3aa0ff" stroke-width="1.8" aria-hidden="true" style="vertical-align:-4px"><path d="M12 3l7 3v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg> XGO <span>SECURITY CHECKLIST</span> <span style="font-size:13px;color:#8fa1b3">v100.0</span></div>
+  <nav aria-label="Checklist groups">
     <a href="#passwords">Passwords</a>
     <a href="#two-factor">2FA</a>
     <a href="#backups">Backups</a>
@@ -76,7 +124,7 @@
   <span class="demo-badge">DEMO / PERSONAL CHECKLIST ONLY</span>
 </header>
 
-<main>
+<main id="main">
   <h1>Security checklist for my own projects</h1>
   <p class="sub">A personal checklist for Joel's Xgo projects — passwords, two-factor
   authentication, backups, updates and public repos. Tick things off as you do
@@ -92,12 +140,26 @@
       <div class="bar-fill" id="progressFill"></div>
     </div>
     <p class="progress-note" id="progressNote">Start with any group — passwords first is a good place to begin.</p>
+    <p class="last-full" id="lastFullNote"></p>
     <div class="actions">
       <button type="button" class="check-all-btn" id="checkAllBtn">Tick everything done</button>
+      <button type="button" class="check-all-btn" id="jumpBtn">Jump to next unfinished</button>
+      <button type="button" class="check-all-btn" id="copyBtn">Copy progress summary</button>
       <button type="button" class="reset-btn" id="resetBtn">Reset checklist</button>
     </div>
     <p class="saved" id="savedNote">Ticks are saved only in this browser (local storage). No account, no network, no data sent anywhere.</p>
   </div>
+
+  <div class="toolbar" role="search">
+    <label for="searchInput" class="visually-hidden" style="position:absolute;left:-9999px">Search checklist items</label>
+    <input type="search" id="searchInput" placeholder="Search items — try &quot;password&quot; or &quot;backup&quot;" aria-label="Search checklist items">
+    <div class="filter-group" role="group" aria-label="Show items">
+      <button type="button" class="check-all-btn filter-btn" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" class="check-all-btn filter-btn" data-filter="todo" aria-pressed="false">To do</button>
+      <button type="button" class="check-all-btn filter-btn" data-filter="done" aria-pressed="false">Done</button>
+    </div>
+  </div>
+  <p class="no-results" id="noResults">No items match that search. Try a different word, or clear the search.</p>
 
   <section class="group" aria-label="Demo log">
     <div class="log-head"><h2 style="margin:0">Demo log</h2><button type="button" class="check-all-btn" id="clearLogBtn">Clear demo log</button></div>
@@ -106,7 +168,8 @@
   </section>
 
   <section class="group" id="passwords">
-    <h2>Passwords <span class="count" data-group-count="passwords">0 of 5 done</span></h2>
+    <h2>Passwords <span class="count" data-group-count="passwords">0 of 5 done</span> <button type="button" class="group-toggle" aria-expanded="true" aria-controls="passwords">Hide</button></h2>
+    <div class="mini-bar" aria-hidden="true"><div class="mini-fill" data-group-fill="passwords"></div></div>
     <p>One unique password per account — if one leaks, the others stay safe.</p>
     <ul>
       <li><label class="item"><input type="checkbox" data-id="pw-manager"><span class="text">Use a password manager for every account<span class="hint">No reused passwords, and no passwords kept in plain notes or chats.</span></span></label></li>
@@ -118,7 +181,8 @@
   </section>
 
   <section class="group" id="two-factor">
-    <h2>Two-factor authentication (2FA) <span class="count" data-group-count="two-factor">0 of 4 done</span></h2>
+    <h2>Two-factor authentication (2FA) <span class="count" data-group-count="two-factor">0 of 4 done</span> <button type="button" class="group-toggle" aria-expanded="true" aria-controls="two-factor">Hide</button></h2>
+    <div class="mini-bar" aria-hidden="true"><div class="mini-fill" data-group-fill="two-factor"></div></div>
     <p>A second step at sign-in, so a stolen password alone is not enough.</p>
     <ul>
       <li><label class="item"><input type="checkbox" data-id="2fa-github"><span class="text">Enable 2FA on GitHub<span class="hint">Use an authenticator app, not SMS, if you have the choice.</span></span></label></li>
@@ -129,7 +193,8 @@
   </section>
 
   <section class="group" id="backups">
-    <h2>Backups <span class="count" data-group-count="backups">0 of 4 done</span></h2>
+    <h2>Backups <span class="count" data-group-count="backups">0 of 4 done</span> <button type="button" class="group-toggle" aria-expanded="true" aria-controls="backups">Hide</button></h2>
+    <div class="mini-bar" aria-hidden="true"><div class="mini-fill" data-group-fill="backups"></div></div>
     <p>A backup only counts if you can get the files back from it.</p>
     <ul>
       <li><label class="item"><input type="checkbox" data-id="bk-balances"><span class="text">Back up demo balances and project notes<span class="hint">For example, the Xgo Exchange demo balance and wallet notes, so they are not only in one browser.</span></span></label></li>
@@ -140,7 +205,8 @@
   </section>
 
   <section class="group" id="updates">
-    <h2>Updates <span class="count" data-group-count="updates">0 of 4 done</span></h2>
+    <h2>Updates <span class="count" data-group-count="updates">0 of 4 done</span> <button type="button" class="group-toggle" aria-expanded="true" aria-controls="updates">Hide</button></h2>
+    <div class="mini-bar" aria-hidden="true"><div class="mini-fill" data-group-fill="updates"></div></div>
     <p>Updates close the holes attackers use most often.</p>
     <ul>
       <li><label class="item"><input type="checkbox" data-id="up-apps"><span class="text">Update the Xgo apps and demo builds to the latest version<span class="hint">So the live demos match the newest tested files.</span></span></label></li>
@@ -151,7 +217,8 @@
   </section>
 
   <section class="group" id="public-repos">
-    <h2>Public repos <span class="count" data-group-count="public-repos">0 of 4 done</span></h2>
+    <h2>Public repos <span class="count" data-group-count="public-repos">0 of 4 done</span> <button type="button" class="group-toggle" aria-expanded="true" aria-controls="public-repos">Hide</button></h2>
+    <div class="mini-bar" aria-hidden="true"><div class="mini-fill" data-group-fill="public-repos"></div></div>
     <p>Public means anyone on the internet can read it — check what is out there.</p>
     <ul>
       <li><label class="item"><input type="checkbox" data-id="repo-visibility"><span class="text">Review which GitHub repos are public and which are private<span class="hint">Only the repos Joel chose to make public should be public.</span></span></label></li>
@@ -160,11 +227,40 @@
       <li><label class="item"><input type="checkbox" data-id="repo-gumroad"><span class="text">Review Gumroad listings and payouts<span class="hint">Listings say demo / starter honestly, prices are correct, and payout details are up to date.</span></span></label></li>
     </ul>
   </section>
+
+  <section class="group notes-card" aria-label="My notes">
+    <h2>My notes</h2>
+    <p>Private notes about this checklist — saved only in this browser, like the ticks. Never put a real password, key or token in here.</p>
+    <label for="notesInput" style="position:absolute;left:-9999px">My notes</label>
+    <textarea id="notesInput" placeholder="e.g. Changed the Gumroad password on 14 Dec; still to do: check recovery codes."></textarea>
+    <p class="saved" id="notesNote">Notes are saved only in this browser (local storage). No data sent anywhere.</p>
+  </section>
+
+  <section class="group" aria-label="Save and share locally">
+    <h2>Save a copy</h2>
+    <p>Export or import your ticks and notes as a file on this device — still local only, no account and no network.</p>
+    <div class="actions" style="margin-top:0">
+      <button type="button" class="check-all-btn" id="exportBtn">Export my checklist (.json)</button>
+      <button type="button" class="check-all-btn" id="importBtn">Import a checklist file</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+    <p class="saved" id="fileNote">Exported files contain only your ticks, notes and the date you last finished — no passwords, keys or tokens.</p>
+  </section>
+
+  <details class="group limits">
+    <summary>What this checklist cannot check</summary>
+    <ul>
+      <li>It cannot tell whether 2FA is really on, whether a password is really unique, or whether a repo really contains a secret — each item is for Joel to check himself.</li>
+      <li>It does not scan accounts, repos or devices, and it never connects to GitHub, Gumroad or Google.</li>
+      <li>It is general personal guidance for Joel's own projects, not professional security advice.</li>
+      <li>Ticks live only in the browser they were made in; they do not sync to another device or browser, and clearing browser data clears them.</li>
+    </ul>
+  </details>
 </main>
 
 <footer>
-  Xgo Security Checklist v1.2 — demo / personal checklist only.<br>
-  Privacy: local-only — ticks and log entries stay in this browser (local storage); no account, no network, no data sent anywhere.<br>
+  Xgo Security Checklist v100.0 — demo / personal checklist only.<br>
+  Privacy: local-only — ticks, notes and log entries stay in this browser (local storage); no account, no network, no data sent anywhere.<br>
   Ticks are saved only in this browser (local storage). No account, no network
   calls, no data sent anywhere. This checklist is general personal guidance,
   not professional security advice.<br>
@@ -175,27 +271,40 @@
 <script>
 (function () {
   "use strict";
-  var STORAGE_KEY = "xgo_security_checklist_v1";
+  var STORAGE_KEY = "xgo_security_checklist_v100";
+  var OLD_STORAGE_KEY = "xgo_security_checklist_v1";
   var boxes = Array.prototype.slice.call(document.querySelectorAll("input[type=checkbox][data-id]"));
-  /* Perf v1.2: cache every repeated lookup once — group sections, their
+  /* Perf v1.2 (kept): cache every repeated lookup once — group sections, their
      count labels and each item's <label> — instead of re-querying the
      whole document on every tick. */
   var groupSections = Array.prototype.slice.call(document.querySelectorAll("section.group[id]"));
   var groupInfo = groupSections.map(function (section) {
-    return { section: section,
+    return { section: section, id: section.id,
       boxes: Array.prototype.slice.call(section.querySelectorAll("input[type=checkbox][data-id]")),
-      countEl: section.querySelector("[data-group-count]") };
+      countEl: section.querySelector("[data-group-count]"),
+      fillEl: section.querySelector("[data-group-fill]"),
+      toggleBtn: section.querySelector(".group-toggle") };
   });
   var boxLabels = boxes.map(function (box) { return box.closest("label"); });
+  var boxItems = boxes.map(function (box) { return box.closest("li"); });
   var demoLogEl = document.getElementById("demoLog");
-  var saveTimer = null; /* kept for reset guard; saves are synchronous */
   var progressLabel = document.getElementById("progressLabel");
   var progressCount = document.getElementById("progressCount");
   var progressFill = document.getElementById("progressFill");
   var progressBar = document.getElementById("progressBar");
   var progressNote = document.getElementById("progressNote");
+  var lastFullNote = document.getElementById("lastFullNote");
   var savedNote = document.getElementById("savedNote");
+  var searchInput = document.getElementById("searchInput");
+  var noResults = document.getElementById("noResults");
+  var notesInput = document.getElementById("notesInput");
+  var notesNote = document.getElementById("notesNote");
+  var fileNote = document.getElementById("fileNote");
+  var importFile = document.getElementById("importFile");
   var total = boxes.length;
+  var currentFilter = "all";
+  var notesTimer = null;
+
   function logDemo(msg){
     var el=demoLogEl; if(!el) return;
     var li=document.createElement("li");
@@ -206,20 +315,52 @@
     while(el.children.length>8) el.removeChild(el.lastChild);
   }
 
+  function defaultState() {
+    return { version: 100, ticks: {}, notes: "", collapsed: {}, lastFull: "" };
+  }
+
   function loadSaved() {
     try {
       var raw = window.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return {};
-      var parsed = JSON.parse(raw);
-      return parsed && typeof parsed === "object" ? parsed : {};
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          var st = defaultState();
+          if (parsed.ticks && typeof parsed.ticks === "object") st.ticks = parsed.ticks;
+          if (typeof parsed.notes === "string") st.notes = parsed.notes;
+          if (parsed.collapsed && typeof parsed.collapsed === "object") st.collapsed = parsed.collapsed;
+          if (typeof parsed.lastFull === "string") st.lastFull = parsed.lastFull;
+          return st;
+        }
+      }
+      /* v100 migration: carry ticks over from the old v1 key once, then
+         remove the old key so there is only one source of truth. */
+      var oldRaw = window.localStorage.getItem(OLD_STORAGE_KEY);
+      if (oldRaw) {
+        var oldParsed = JSON.parse(oldRaw);
+        var migrated = defaultState();
+        if (oldParsed && typeof oldParsed === "object") migrated.ticks = oldParsed;
+        try { window.localStorage.removeItem(OLD_STORAGE_KEY); } catch (e) { /* storage unavailable */ }
+        return migrated;
+      }
     } catch (e) {
-      return {};
+      return defaultState();
     }
+    return defaultState();
+  }
+
+  var state = loadSaved();
+
+  function collectState() {
+    var ticks = {};
+    boxes.forEach(function (box) { ticks[box.getAttribute("data-id")] = box.checked; });
+    var collapsed = {};
+    groupInfo.forEach(function (g) { collapsed[g.id] = g.section.classList.contains("collapsed"); });
+    return { version: 100, ticks: ticks, notes: notesInput.value, collapsed: collapsed, lastFull: state.lastFull || "" };
   }
 
   function saveNow() {
-    var state = {};
-    boxes.forEach(function (box) { state[box.getAttribute("data-id")] = box.checked; });
+    state = collectState();
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       savedNote.textContent = "Saved in this browser only — just now. No data sent anywhere.";
@@ -229,11 +370,18 @@
   }
   /* NOTE: save stays synchronous on purpose — one tick writes 21 booleans,
      so debouncing would only delay persistence (and break reload-restore
-     checks) for no measurable gain. */
+     checks) for no measurable gain. Notes use a short debounce instead,
+     because they are typed continuously. */
   function save() { saveNow(); }
 
+  function doneCount() {
+    var n = 0, i;
+    for (i = 0; i < boxes.length; i++) if (boxes[i].checked) n++;
+    return n;
+  }
+
   function updateProgress() {
-    var done = boxes.filter(function (box) { return box.checked; }).length;
+    var done = doneCount();
     var pct = total === 0 ? 0 : Math.round((done / total) * 100);
     progressLabel.textContent = pct + "% complete";
     progressCount.textContent = done + " of " + total + " done";
@@ -243,6 +391,9 @@
     if (done === total && total > 0) {
       progressNote.textContent = "All done — nice work. Come back and re-check after any big change.";
       progressNote.className = "progress-note done";
+      if (!state.lastFull) {
+        state.lastFull = new Date().toLocaleDateString("en-AU");
+      }
     } else if (done === 0) {
       progressNote.textContent = "Start with any group — passwords first is a good place to begin.";
       progressNote.className = "progress-note";
@@ -250,6 +401,7 @@
       progressNote.textContent = done + " done, " + (total - done) + " to go. Keep going.";
       progressNote.className = "progress-note";
     }
+    lastFullNote.textContent = state.lastFull ? "Last fully completed: " + state.lastFull + "." : "";
     groupInfo.forEach(function (g) {
       var groupDone = 0, i;
       for (i = 0; i < g.boxes.length; i++) if (g.boxes[i].checked) groupDone++;
@@ -257,18 +409,71 @@
         var txt = groupDone + " of " + g.boxes.length + " done";
         if (g.countEl.textContent !== txt) g.countEl.textContent = txt;
       }
+      if (g.fillEl) {
+        var gpct = g.boxes.length === 0 ? 0 : Math.round((groupDone / g.boxes.length) * 100);
+        g.fillEl.style.width = gpct + "%";
+      }
     });
     boxes.forEach(function (box, i) {
       if (boxLabels[i]) boxLabels[i].classList.toggle("done", box.checked);
     });
   }
 
+  function applyFilter() {
+    var q = searchInput.value.trim().toLowerCase();
+    var visibleCount = 0;
+    boxes.forEach(function (box, i) {
+      var label = boxLabels[i];
+      var text = label ? label.textContent.toLowerCase() : "";
+      var matchesSearch = !q || text.indexOf(q) !== -1;
+      var matchesFilter = currentFilter === "all" ||
+        (currentFilter === "todo" && !box.checked) ||
+        (currentFilter === "done" && box.checked);
+      var show = matchesSearch && matchesFilter;
+      if (boxItems[i]) boxItems[i].classList.toggle("hidden-item", !show);
+      if (show) visibleCount++;
+    });
+    groupInfo.forEach(function (g) {
+      var anyVisible = g.boxes.some(function (b) {
+        var idx = boxes.indexOf(b);
+        return idx >= 0 && boxItems[idx] && !boxItems[idx].classList.contains("hidden-item");
+      });
+      g.section.style.display = anyVisible ? "" : "none";
+    });
+    noResults.classList.toggle("show", visibleCount === 0);
+  }
+
   function applySaved() {
-    var saved = loadSaved();
     boxes.forEach(function (box) {
-      box.checked = saved[box.getAttribute("data-id")] === true;
+      box.checked = state.ticks[box.getAttribute("data-id")] === true;
+    });
+    notesInput.value = state.notes || "";
+    groupInfo.forEach(function (g) {
+      var collapsed = state.collapsed && state.collapsed[g.id] === true;
+      g.section.classList.toggle("collapsed", collapsed);
+      if (g.toggleBtn) {
+        g.toggleBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+        g.toggleBtn.textContent = collapsed ? "Show" : "Hide";
+      }
     });
     updateProgress();
+    applyFilter();
+    saveNow(); /* persist migrated v1 ticks under the v100 key on first load */
+  }
+
+  function summaryText() {
+    var done = doneCount();
+    var lines = ["Xgo Security Checklist — " + done + " of " + total + " done (" + Math.round((done / total) * 100) + "%)"];
+    groupInfo.forEach(function (g) {
+      var groupDone = 0, i;
+      for (i = 0; i < g.boxes.length; i++) if (g.boxes[i].checked) groupDone++;
+      var heading = g.section.querySelector("h2");
+      var name = heading ? heading.firstChild.textContent.trim() : g.id;
+      lines.push("- " + name + ": " + groupDone + " of " + g.boxes.length);
+    });
+    if (state.lastFull) lines.push("Last fully completed: " + state.lastFull + ".");
+    lines.push("Demo / personal checklist only — local only, nothing sent anywhere.");
+    return lines.join("\n");
   }
 
   /* Perf v1.2: one delegated change listener on <main> replaces 21
@@ -278,6 +483,7 @@
     if (!box) return;
     updateProgress();
     save();
+    applyFilter();
     var idx = boxes.indexOf(box);
     var label = idx >= 0 ? boxLabels[idx] : box.closest("label");
     var txtEl = label ? label.querySelector(".text") : null;
@@ -285,23 +491,154 @@
     logDemo((box.checked ? "Ticked (demo): " : "Unticked (demo): ") + txt);
   });
 
+  searchInput.addEventListener("input", applyFilter);
+
+  Array.prototype.slice.call(document.querySelectorAll(".filter-btn")).forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      currentFilter = btn.getAttribute("data-filter");
+      Array.prototype.slice.call(document.querySelectorAll(".filter-btn")).forEach(function (b) {
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      applyFilter();
+    });
+  });
+
+  groupInfo.forEach(function (g) {
+    if (!g.toggleBtn) return;
+    g.toggleBtn.addEventListener("click", function () {
+      var collapsed = g.section.classList.toggle("collapsed");
+      g.toggleBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+      g.toggleBtn.textContent = collapsed ? "Show" : "Hide";
+      saveNow();
+    });
+  });
+
+  notesInput.addEventListener("input", function () {
+    if (notesTimer) clearTimeout(notesTimer);
+    notesTimer = setTimeout(function () {
+      saveNow();
+      notesNote.textContent = "Notes saved in this browser only — just now. No data sent anywhere.";
+    }, 400);
+  });
+
   document.getElementById("checkAllBtn").addEventListener("click", function () {
     boxes.forEach(function (box) { box.checked = true; });
     updateProgress();
     saveNow();
+    applyFilter();
     logDemo("Ticked everything done (demo): 21 of 21.");
   });
+
+  document.getElementById("jumpBtn").addEventListener("click", function () {
+    var next = null;
+    for (var i = 0; i < boxes.length; i++) { if (!boxes[i].checked) { next = boxes[i]; break; } }
+    if (!next) {
+      savedNote.textContent = "Everything is done — nothing left to jump to.";
+      return;
+    }
+    var label = next.closest("label");
+    var section = next.closest("section.group");
+    if (section) {
+      section.classList.remove("collapsed");
+      var toggle = section.querySelector(".group-toggle");
+      if (toggle) { toggle.setAttribute("aria-expanded", "true"); toggle.textContent = "Hide"; }
+      section.style.display = "";
+    }
+    if (searchInput.value) { searchInput.value = ""; }
+    if (currentFilter === "done") {
+      currentFilter = "all";
+      Array.prototype.slice.call(document.querySelectorAll(".filter-btn")).forEach(function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-filter") === "all" ? "true" : "false");
+      });
+    }
+    applyFilter();
+    if (label && label.scrollIntoView) label.scrollIntoView({ block: "center" });
+    next.focus();
+    logDemo("Jumped to next unfinished item (demo).");
+  });
+
+  document.getElementById("copyBtn").addEventListener("click", function () {
+    var text = summaryText();
+    function doneCopy() {
+      savedNote.textContent = "Progress summary copied — paste it anywhere. Nothing was sent anywhere.";
+      logDemo("Progress summary copied (demo).");
+    }
+    function fallbackCopy() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); doneCopy(); }
+      catch (e) { savedNote.textContent = "Could not copy in this browser — select the progress text manually."; }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(doneCopy, fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  });
+
+  document.getElementById("exportBtn").addEventListener("click", function () {
+    var data = collectState();
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "xgo-security-checklist-v100.json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    fileNote.textContent = "Exported xgo-security-checklist-v100.json — saved on this device only.";
+    logDemo("Checklist exported as a file (demo, local only).");
+  });
+
+  document.getElementById("importBtn").addEventListener("click", function () {
+    importFile.click();
+  });
+
+  importFile.addEventListener("change", function () {
+    var file = importFile.files && importFile.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var parsed = JSON.parse(reader.result);
+        if (!parsed || typeof parsed !== "object" || !parsed.ticks || typeof parsed.ticks !== "object") {
+          throw new Error("bad file");
+        }
+        if (!window.confirm("Replace the current ticks and notes with the ones from this file?")) return;
+        state = defaultState();
+        state.ticks = parsed.ticks;
+        if (typeof parsed.notes === "string") state.notes = parsed.notes;
+        if (parsed.collapsed && typeof parsed.collapsed === "object") state.collapsed = parsed.collapsed;
+        if (typeof parsed.lastFull === "string") state.lastFull = parsed.lastFull;
+        applySaved();
+        saveNow();
+        fileNote.textContent = "Imported " + file.name + " — ticks and notes replaced, saved in this browser only.";
+        logDemo("Checklist imported from a file (demo, local only).");
+      } catch (e) {
+        fileNote.textContent = "That file could not be imported — it is not a valid Xgo Security Checklist file.";
+      }
+      importFile.value = "";
+    };
+    reader.readAsText(file);
+  });
+
   document.getElementById("clearLogBtn").addEventListener("click", function () {
     if(demoLogEl) demoLogEl.innerHTML="";
     logDemo("Demo log cleared (demo).");
   });
 
   document.getElementById("resetBtn").addEventListener("click", function () {
-    if (!window.confirm("Reset the whole checklist? All ticks will be cleared.")) return;
-    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; } /* no stale debounced write after reset */
+    if (!window.confirm("Reset the whole checklist? All ticks will be cleared (notes are kept).")) return;
     boxes.forEach(function (box) { box.checked = false; });
+    state.lastFull = "";
     try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) { /* storage unavailable */ }
     updateProgress();
+    applyFilter();
     logDemo("Checklist reset (demo): 0 of 21 done.");
     savedNote.textContent = "Checklist reset. Ticks are saved only in this browser (local storage). No account, no network, no data sent anywhere.";
   });

@@ -7,7 +7,21 @@
 <style>
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#0f141a;color:#e8eef4}
-  header{background:#161d25;border-bottom:1px solid #2a3644;padding:14px 20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+  header{background:rgba(22,29,37,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #2a3644;padding:12px 20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+  :root{--radius:16px;--shadow:0 8px 28px rgba(0,0,0,.35),0 1px 4px rgba(0,0,0,.3)}
+  body{line-height:1.5}
+  .progress-card,section.group{background:rgba(22,29,37,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .progress-head strong,.count{font-variant-numeric:tabular-nums}
+  button{min-height:44px;border-radius:12px}
+  button:focus-visible,label.item input:focus-visible{outline:3px solid #3aa0ff;outline-offset:2px}
+  label.item input{width:22px;height:22px}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  .demo-log{list-style:none;margin:0;padding:0;font-size:13px;color:#c8d4e0}
+  .demo-log li{padding:8px 0;border-bottom:1px solid #2a3644;display:flex;gap:8px}
+  .demo-log li:last-child{border-bottom:0}
+  .demo-log time{color:#8fa1b3;font-variant-numeric:tabular-nums;flex:none}
+  .log-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .log-head button{min-height:40px}
   .brand{font-size:22px;font-weight:800;letter-spacing:.5px}
   .brand span{color:#3aa0ff}
   nav a{color:#b9c7d6;text-decoration:none;margin-left:18px;font-size:14px}
@@ -51,7 +65,7 @@
 </head>
 <body>
 <header>
-  <div class="brand">XGO <span>SECURITY CHECKLIST</span></div>
+  <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3aa0ff" stroke-width="1.8" aria-hidden="true" style="vertical-align:-4px"><path d="M12 3l7 3v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg> XGO <span>SECURITY CHECKLIST</span> <span style="font-size:13px;color:#8fa1b3">v1.1</span></div>
   <nav>
     <a href="#passwords">Passwords</a>
     <a href="#two-factor">2FA</a>
@@ -84,6 +98,12 @@
     </div>
     <p class="saved" id="savedNote">Ticks are saved only in this browser (local storage). No account, no network, no data sent anywhere.</p>
   </div>
+
+  <section class="group" aria-label="Demo log">
+    <div class="log-head"><h2 style="margin:0">Demo log</h2><button type="button" class="check-all-btn" id="clearLogBtn">Clear demo log</button></div>
+    <p style="margin:6px 0 8px;color:#8fa1b3;font-size:13px">Demo log &middot; simulated entries only &mdash; entries record only this browser&rsquo;s local checklist actions, newest first, kept to the latest 8. Nothing is sent anywhere.</p>
+    <ul class="demo-log" id="demoLog"></ul>
+  </section>
 
   <section class="group" id="passwords">
     <h2>Passwords <span class="count" data-group-count="passwords">0 of 5 done</span></h2>
@@ -143,7 +163,8 @@
 </main>
 
 <footer>
-  Xgo Security Checklist — demo / personal checklist only.<br>
+  Xgo Security Checklist v1.1 — demo / personal checklist only.<br>
+  Privacy: local-only — ticks and log entries stay in this browser (local storage); no account, no network, no data sent anywhere.<br>
   Ticks are saved only in this browser (local storage). No account, no network
   calls, no data sent anywhere. This checklist is general personal guidance,
   not professional security advice.<br>
@@ -163,6 +184,15 @@
   var progressNote = document.getElementById("progressNote");
   var savedNote = document.getElementById("savedNote");
   var total = boxes.length;
+  function logDemo(msg){
+    var el=document.getElementById("demoLog"); if(!el) return;
+    var li=document.createElement("li");
+    var tm=document.createElement("time"); tm.textContent=new Date().toLocaleTimeString("en-AU");
+    var sp=document.createElement("span"); sp.textContent=msg;
+    li.appendChild(tm); li.appendChild(sp);
+    el.insertBefore(li, el.firstChild);
+    while(el.children.length>8) el.removeChild(el.lastChild);
+  }
 
   function loadSaved() {
     try {
@@ -228,6 +258,8 @@
     box.addEventListener("change", function () {
       updateProgress();
       save();
+      var label=box.closest("label"); var txt=label?label.querySelector(".text").textContent.trim():"item";
+      logDemo((box.checked?"Ticked (demo): ":"Unticked (demo): ")+txt);
     });
   });
 
@@ -235,6 +267,11 @@
     boxes.forEach(function (box) { box.checked = true; });
     updateProgress();
     save();
+    logDemo("Ticked everything done (demo): 21 of 21.");
+  });
+  document.getElementById("clearLogBtn").addEventListener("click", function () {
+    var el=document.getElementById("demoLog"); if(el) el.innerHTML="";
+    logDemo("Demo log cleared (demo).");
   });
 
   document.getElementById("resetBtn").addEventListener("click", function () {
@@ -242,10 +279,12 @@
     boxes.forEach(function (box) { box.checked = false; });
     try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) { /* storage unavailable */ }
     updateProgress();
+    logDemo("Checklist reset (demo): 0 of 21 done.");
     savedNote.textContent = "Checklist reset. Ticks are saved only in this browser (local storage). No account, no network, no data sent anywhere.";
   });
 
   applySaved();
+  logDemo("Demo log started — checklist opened, local ticks only, nothing sent anywhere.");
 })();
 </script>
 </body>
